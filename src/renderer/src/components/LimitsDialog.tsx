@@ -39,6 +39,7 @@ type Draft = Pick<
   | 'slowMode'
   | 'slowModeSpeed'
   | 'downloadsAtOnce'
+  | 'matchDriveSpeed'
   | 'networkPreferences'
   | 'downloadSchedule'
 >
@@ -49,7 +50,8 @@ const GENERAL_DEFAULTS = {
   speedLimit: undefined,
   slowMode: false,
   slowModeSpeed: DEFAULT_SLOW_MODE_SPEED,
-  downloadsAtOnce: DOWNLOADS_AT_ONCE.default
+  downloadsAtOnce: DOWNLOADS_AT_ONCE.default,
+  matchDriveSpeed: true
 } satisfies Partial<Draft>
 
 const MB = 1024 ** 2
@@ -222,7 +224,7 @@ function GeneralPage({
   draft: Draft
   change: (patch: Partial<Draft>) => void
 }): React.JSX.Element {
-  const { speedLimit, slowMode, slowModeSpeed, downloadsAtOnce } = draft
+  const { speedLimit, slowMode, slowModeSpeed, downloadsAtOnce, matchDriveSpeed } = draft
   const [confirmReset, setConfirmReset] = useState(false)
   const atDefaults = Object.entries(GENERAL_DEFAULTS).every(
     ([key, value]) => draft[key as keyof typeof GENERAL_DEFAULTS] === value
@@ -300,6 +302,22 @@ function GeneralPage({
           </div>
           at the same time
         </div>
+      </section>
+
+      <section className={sectionClass}>
+        <h4 className={headingClass}>Slow drive</h4>
+        <p className={hintClass}>
+          When the drive can’t save as fast as data arrives, use fewer connections. Off, every
+          download keeps all its connections.
+        </p>
+        <label className="flex items-center gap-2 text-[13px]">
+          Use fewer connections for a slow drive
+          <Switch
+            className="ml-auto"
+            checked={matchDriveSpeed}
+            onCheckedChange={(matchDriveSpeed) => change({ matchDriveSpeed })}
+          />
+        </label>
       </section>
       <ScheduleFields
         schedule={draft.downloadSchedule ?? DEFAULT_DOWNLOAD_SCHEDULE}
@@ -608,6 +626,7 @@ function LimitsEditor({
       slowMode,
       slowModeSpeed,
       downloadsAtOnce,
+      matchDriveSpeed,
       networkPreferences,
       downloadSchedule
     } = useAppStore.getState()
@@ -616,6 +635,7 @@ function LimitsEditor({
       slowMode,
       slowModeSpeed,
       downloadsAtOnce,
+      matchDriveSpeed,
       networkPreferences,
       downloadSchedule
     }
@@ -644,6 +664,8 @@ function LimitsEditor({
     if (draft.slowModeSpeed !== store.slowModeSpeed) patch.slowModeSpeed = draft.slowModeSpeed
     if (draft.downloadsAtOnce !== store.downloadsAtOnce)
       patch.downloadsAtOnce = draft.downloadsAtOnce
+    if (draft.matchDriveSpeed !== store.matchDriveSpeed)
+      patch.matchDriveSpeed = draft.matchDriveSpeed
     if (draft.downloadSchedule !== store.downloadSchedule)
       patch.downloadSchedule = draft.downloadSchedule
     for (const [id, preference] of Object.entries(draft.networkPreferences)) {

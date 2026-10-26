@@ -75,6 +75,8 @@ export interface TransferHost {
   /** Running downloads on Auto that have `networkId` on, this one included: how many share its
    * streams (see concurrency.ts). */
   downloadsOn(networkId: string): number
+  /** Whether Auto cuts streams while the disk can't keep up (AppSettings.matchDriveSpeed). */
+  matchesDriveSpeed(): boolean
   /** The manager's reconcile: networks first, then the transfer's own. */
   reconcile(): void
   failDownload(message: string, discard?: boolean): void

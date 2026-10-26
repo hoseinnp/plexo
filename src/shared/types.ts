@@ -366,6 +366,9 @@ export interface AppSettings {
   networkPreferences?: NetworkPreferences
   /** How many downloads run at once; the rest wait in the queue. */
   downloadsAtOnce?: number
+  /** Only ever saved as false: Auto cuts a download's streams while the drive can't keep up,
+   * unless turned off (see concurrency.ts). */
+  matchDriveSpeed?: boolean
   /** Bytes a second every download together may take, over every network; unset: no limit. */
   speedLimit?: number
   /** While on, slowModeSpeed stands in for speedLimit: a one-click lower limit for calls. */
@@ -379,7 +382,7 @@ export interface AppSettings {
 /** bytes: MB/s. bits: Mbps, as internet plans and speed tests count them. */
 export type SpeedUnit = 'bytes' | 'bits'
 
-export const DOWNLOADS_AT_ONCE = { default: 2, min: 1, max: 4 }
+export const DOWNLOADS_AT_ONCE = { default: 2, min: 1, max: 10 }
 /** Seconds of speed history a download keeps (a sample a second), and so the span the throughput
  * chart always shows. */
 export const SPEED_HISTORY_SECONDS = 60
@@ -394,6 +397,7 @@ export interface InitialState {
   themeSource: ThemeSource
   networkPreferences: NetworkPreferences
   downloadsAtOnce: number
+  matchDriveSpeed: boolean
   speedLimit?: number
   slowMode: boolean
   slowModeSpeed: number

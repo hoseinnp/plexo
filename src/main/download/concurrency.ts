@@ -192,7 +192,11 @@ export class ConcurrencyController {
 
   /** Moves the disk's cap (see the rules above). */
   private judgeDisk({ now, disk, networks }: Snapshot): void {
-    if (!disk) return
+    // Not judged (turned off mid-download): a cap it set before no longer holds.
+    if (!disk) {
+      this.disk.cap = null
+      return
+    }
     const streams = Math.max(0, ...networks.map((network) => network.streams))
     const { cap, from } = this.disk
     // Only what was seen since the cap last moved says anything about the count it allows.

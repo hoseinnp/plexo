@@ -1044,7 +1044,8 @@ export class HttpTransfer implements Transfer {
     // A new stream takes a waiting block the moment it starts.
     const waiting = this.runtime.blocks.filter((block) => block.status === 'pending').length
     const { reading, since } = this.disk
-    return { now, networks, spareWork: waiting, disk: { reading, since } }
+    const disk = this.host.matchesDriveSpeed() ? { reading, since } : undefined
+    return { now, networks, spareWork: waiting, disk }
   }
 
   /** New streams on `networkId`, put on the download's list for the caller to start. */

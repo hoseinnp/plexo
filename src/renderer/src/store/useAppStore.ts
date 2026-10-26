@@ -51,6 +51,8 @@ interface AppStore {
   newDownloadOpen: boolean
   /** Persisted — how many downloads run at once; the rest wait in the queue. */
   downloadsAtOnce: number
+  /** Persisted — whether Auto cuts streams while the drive can't keep up. */
+  matchDriveSpeed: boolean
   /** Persisted — the speed limits (see AppSettings). */
   speedLimit: number | undefined
   slowMode: boolean
@@ -143,6 +145,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   downloadSchedule: initial.downloadSchedule,
   newDownloadOpen: false,
   downloadsAtOnce: initial.downloadsAtOnce,
+  matchDriveSpeed: initial.matchDriveSpeed,
   speedLimit: initial.speedLimit,
   slowMode: initial.slowMode,
   slowModeSpeed: initial.slowModeSpeed,

@@ -78,6 +78,7 @@ function sanitizeSettings(parsed: unknown): AppSettings {
   if (Number.isInteger(downloadsAtOnce) && (downloadsAtOnce as number) >= DOWNLOADS_AT_ONCE.min) {
     settings.downloadsAtOnce = Math.min(downloadsAtOnce as number, DOWNLOADS_AT_ONCE.max)
   }
+  if (parsed.matchDriveSpeed === false) settings.matchDriveSpeed = false
   if (parsed.networkPreferences !== undefined) {
     settings.networkPreferences = sanitizeNetworkPreferences(parsed.networkPreferences)
   }

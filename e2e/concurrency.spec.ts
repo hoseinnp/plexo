@@ -346,6 +346,24 @@ test.describe('stream count', () => {
     ])
   })
 
+  test('turned off mid-download, the disk gives its cut streams back', () => {
+    const controller = new ConcurrencyController(MAX)
+    const behind = { reading: 'behind' as const, since: 0 }
+    controller.tick({ now: 0, networks: [network('a', 16)], spareWork: 1000, disk: behind })
+    expect(
+      controller.tick({
+        now: DISK_PATIENCE_MS,
+        networks: [network('a', 16)],
+        spareWork: 1000,
+        disk: behind
+      })
+    ).toEqual([{ kind: 'retire', networkId: 'a', count: 8 }])
+    // No disk in the snapshot: the cap is gone, and the network doubles again at once.
+    expect(
+      controller.tick({ now: DISK_PATIENCE_MS + 1, networks: [network('a', 8)], spareWork: 1000 })
+    ).toEqual([{ kind: 'add', networkId: 'a', count: 8 }])
+  })
+
   test('the disk leaves a count the user picked alone', () => {
     const counts = run(new ConcurrencyController(4, false), 4, 30_000, () => true)
     expect(counts).toEqual(counts.map(() => 4))

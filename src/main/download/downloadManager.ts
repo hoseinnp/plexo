@@ -373,6 +373,8 @@ export class DownloadManager {
   private awakeBlocker: number | null = null
   /** How many downloads may run at once; the rest wait, queued (see pump). */
   private downloadsAtOnce = DOWNLOADS_AT_ONCE.default
+  /** Whether Auto cuts streams while the disk can't keep up (AppSettings.matchDriveSpeed). */
+  private matchDriveSpeed = true
   /** Speed and data limits, for every download together. */
   readonly limits = new Limits(() => this.limitsChanged())
 
@@ -411,6 +413,7 @@ export class DownloadManager {
       }
     }
     this.downloadsAtOnce = settings.downloadsAtOnce ?? DOWNLOADS_AT_ONCE.default
+    this.matchDriveSpeed = settings.matchDriveSpeed ?? true
     this.limits.configure(settings)
     await this.refreshSchedule()
     this.limitsChanged()
@@ -577,6 +580,7 @@ export class DownloadManager {
       networks: this.networks,
       limits: this.limits,
       downloadsOn: (networkId) => this.httpDownloadsOn(networkId),
+      matchesDriveSpeed: () => this.matchDriveSpeed,
       reconcile: () => this.reconcile(runtime),
       failDownload: (message, discard) => this.failDownload(runtime, message, discard),
       failNetwork: (network, message) => this.failNetwork(runtime, network, message),
@@ -609,6 +613,7 @@ export class DownloadManager {
       networks: this.networks,
       limits: this.limits,
       downloadsOn: (networkId) => this.httpDownloadsOn(networkId),
+      matchesDriveSpeed: () => this.matchDriveSpeed,
       reconcile: () => this.reconcile(runtime),
       failDownload: (message, discard) => this.failDownload(runtime, message, discard),
       failNetwork: (network, message) => this.failNetwork(runtime, network, message),

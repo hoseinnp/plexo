@@ -308,7 +308,8 @@ function GeneralPage({
         <h4 className={headingClass}>Slow drive</h4>
         <p className={hintClass}>
           When the drive can’t save as fast as data arrives, use fewer connections. Off, every
-          download keeps all its connections.
+          download keeps all its connections and holds up to 8 MB per connection in memory while the
+          drive catches up, so a busy drive doesn’t slow it down.
         </p>
         <label className="flex items-center gap-2 text-[13px]">
           Use fewer connections for a slow drive

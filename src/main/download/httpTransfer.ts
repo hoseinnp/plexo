@@ -18,6 +18,7 @@ import {
   type Snapshot
 } from './concurrency'
 import { downloadChunk, fetchRange, HttpStatusError, RemoteChangedError } from './chunkDownloader'
+import { LARGE_WRITE_BUFFER_BYTES } from './downloadFile'
 import { compareVersion, type FileVersion } from './fileVersion'
 import { interleave, MAX_STREAMS_PER_NETWORK, startingStreams } from './plan'
 import { pickWork, type SchedulerPolicy, type Work } from './scheduler'
@@ -720,7 +721,10 @@ export class HttpTransfer implements Transfer {
         wholeFile: !this.runtime.requestPayload.supportsRanges,
         connection: self.connection,
         createDestination: () =>
-          this.runtime.file.writer(block.rangeStart + (attempt.startOffset ?? 0)),
+          this.runtime.file.writer(
+            block.rangeStart + (attempt.startOffset ?? 0),
+            this.host.matchesDriveSpeed() ? undefined : LARGE_WRITE_BUFFER_BYTES
+          ),
         signal: AbortSignal.any([self.controller.signal, attempt.abort.signal]),
         acceptedVersions: this.acceptedVersions,
         onResponse: (info) => (attempt.response = info),

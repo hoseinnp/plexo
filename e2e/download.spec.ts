@@ -35,6 +35,16 @@ test.describe('happy paths @smoke', () => {
     })
   }
 
+  test('with Slow drive off, streams hold a whole block and the file is still exact', async ({
+    plexo,
+    serve
+  }) => {
+    await plexo.api.updateSettings({ matchDriveSpeed: false })
+    const origin = await serve({ size: 6 * BLOCK + 77 })
+    await plexo.start(origin.url(), origin.sha256, { connections: 4 })
+    await plexo.waitForHttpStatus('completed')
+  })
+
   test('each stream keeps its connection from one block to the next', async ({ plexo, serve }) => {
     const origin = await serve({ size: 20 * BLOCK + 123 })
     await plexo.start(origin.url(), origin.sha256, { connections: 4 })

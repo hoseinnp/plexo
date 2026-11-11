@@ -5,6 +5,10 @@ import { basename, dirname, extname, join } from 'node:path'
 /** Per stream: 32 streams hold at most 16 MiB. A full buffer is also what tells Auto the disk is
  * behind (see concurrency.ts): larger, and it hears it later. */
 const WRITE_BUFFER_BYTES = 512 * 1024
+/** Per stream when the disk mustn't hold the download back (AppSettings.matchDriveSpeed off): a
+ * whole block (DEFAULT_MAX_BLOCK_BYTES), so a stream reads its block at the network's pace while
+ * the disk catches up. 32 streams hold at most 256 MiB. */
+export const LARGE_WRITE_BUFFER_BYTES = 8 * 1024 * 1024
 
 /** The only large file owned by a download. It lives beside the final file so publishing it
  * requires no copy and never needs a second file's worth of disk space. */
@@ -14,11 +18,11 @@ export class DownloadFile {
   /** Every writer has its own descriptor and explicit offset. Never use append mode here.
    * While a write is on its way to disk the next ones queue, up to WRITE_BUFFER_BYTES, and go
    * down together in one writev: a disk that falls behind gets fewer, larger writes. */
-  writer(position: number): WriteStream {
+  writer(position: number, bufferBytes = WRITE_BUFFER_BYTES): WriteStream {
     return createWriteStream(this.path, {
       flags: 'r+',
       start: position,
-      highWaterMark: WRITE_BUFFER_BYTES
+      highWaterMark: bufferBytes
     })
   }
 

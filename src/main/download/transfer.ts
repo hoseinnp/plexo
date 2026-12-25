@@ -77,6 +77,10 @@ export interface TransferHost {
   downloadsOn(networkId: string): number
   /** Whether Auto cuts streams while the disk can't keep up (AppSettings.matchDriveSpeed). */
   matchesDriveSpeed(): boolean
+  /** Bytes this writer may hold. Slow drive off shares LARGE_WRITE_BUFFER_CAP_BYTES across
+   * downloads; `returnWriteBuffer` gives them back when the writer closes. */
+  takeWriteBuffer(): number
+  returnWriteBuffer(bytes: number): void
   /** The manager's reconcile: networks first, then the transfer's own. */
   reconcile(): void
   failDownload(message: string, discard?: boolean): void

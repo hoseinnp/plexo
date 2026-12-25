@@ -4,11 +4,33 @@ import { basename, dirname, extname, join } from 'node:path'
 
 /** Per stream: 32 streams hold at most 16 MiB. A full buffer is also what tells Auto the disk is
  * behind (see concurrency.ts): larger, and it hears it later. */
-const WRITE_BUFFER_BYTES = 512 * 1024
+export const WRITE_BUFFER_BYTES = 512 * 1024
 /** Per stream when the disk mustn't hold the download back (AppSettings.matchDriveSpeed off): a
  * whole block (DEFAULT_MAX_BLOCK_BYTES), so a stream reads its block at the network's pace while
- * the disk catches up. 32 streams hold at most 256 MiB. */
+ * the disk catches up. */
 export const LARGE_WRITE_BUFFER_BYTES = 8 * 1024 * 1024
+/** All downloads together, when Slow drive is off: one download's 32 streams at 8 MB. Past this,
+ * a new stream gets a smaller buffer, never below WRITE_BUFFER_BYTES. */
+export const LARGE_WRITE_BUFFER_CAP_BYTES = 256 * 1024 * 1024
+
+/** How much each live writer may hold, so Slow drive off can't pile up gigabytes of buffers. */
+export class WriteBufferBudget {
+  private reserved = 0
+
+  constructor(private readonly cap: number) {}
+
+  /** Bytes this writer may hold. Counted until `release`. */
+  reserve(want: number, floor: number): number {
+    const remaining = this.cap - this.reserved
+    const grant = remaining >= floor ? Math.min(want, remaining) : floor
+    this.reserved += grant
+    return grant
+  }
+
+  release(bytes: number): void {
+    this.reserved = Math.max(0, this.reserved - bytes)
+  }
+}
 
 /** The only large file owned by a download. It lives beside the final file so publishing it
  * requires no copy and never needs a second file's worth of disk space. */

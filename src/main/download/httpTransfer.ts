@@ -1,3 +1,4 @@
+import type { WriteStream } from 'node:fs'
 import type {
   BrowserContext,
   HttpBlockState,
@@ -18,7 +19,6 @@ import {
   type Snapshot
 } from './concurrency'
 import { downloadChunk, fetchRange, HttpStatusError, RemoteChangedError } from './chunkDownloader'
-import { LARGE_WRITE_BUFFER_BYTES } from './downloadFile'
 import { compareVersion, type FileVersion } from './fileVersion'
 import { interleave, MAX_STREAMS_PER_NETWORK, startingStreams } from './plan'
 import { pickWork, type SchedulerPolicy, type Work } from './scheduler'
@@ -409,6 +409,21 @@ export class HttpTransfer implements Transfer {
     this.host.scheduleUpdate()
   }
 
+  /** A writer for this block. Slow drive off takes a share of the shared buffer cap, given back
+   * when the writer closes. */
+  private openWriter(position: number): WriteStream {
+    const reserved = !this.host.matchesDriveSpeed()
+    const bytes = this.host.takeWriteBuffer()
+    try {
+      const writer = this.runtime.file.writer(position, bytes)
+      if (reserved) writer.once('close', () => this.host.returnWriteBuffer(bytes))
+      return writer
+    } catch (error) {
+      if (reserved) this.host.returnWriteBuffer(bytes)
+      throw error
+    }
+  }
+
   running(): Iterable<Promise<void>> {
     return this.workers.values()
   }
@@ -720,11 +735,7 @@ export class HttpTransfer implements Transfer {
         rangeEnd: block.rangeEnd,
         wholeFile: !this.runtime.requestPayload.supportsRanges,
         connection: self.connection,
-        createDestination: () =>
-          this.runtime.file.writer(
-            block.rangeStart + (attempt.startOffset ?? 0),
-            this.host.matchesDriveSpeed() ? undefined : LARGE_WRITE_BUFFER_BYTES
-          ),
+        createDestination: () => this.openWriter(block.rangeStart + (attempt.startOffset ?? 0)),
         signal: AbortSignal.any([self.controller.signal, attempt.abort.signal]),
         acceptedVersions: this.acceptedVersions,
         onResponse: (info) => (attempt.response = info),

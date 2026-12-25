@@ -302,7 +302,10 @@ export function DownloadsScreen(): React.JSX.Element {
           )}
           {/* One group already says it in its header. */}
           {allGroups.length > 1 && (
-            <div className="font-mono text-[11.5px] leading-none text-muted-foreground">
+            <div
+              className="min-w-0 truncate font-mono text-[11.5px] leading-none text-muted-foreground"
+              title={summaryOf(downloads)}
+            >
               {summaryOf(downloads)}
             </div>
           )}

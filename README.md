@@ -9,7 +9,7 @@
   Plexo combines Wi-Fi, Ethernet, mobile networks, and other available connections to boost your download speeds.
 </p>
 
-> **Plexo Personal** is a personal fork of [Plexo](https://github.com/anmolkapil/plexo) by Anmol Kapil, used under the [MIT License](LICENSE). It adds batch downloads, batch folders, automatic retry, checksums and a stop timer. Get it from [this fork's releases](https://github.com/hoseinnp/plexo/releases). Please report problems with this fork to [hoseinnp](https://github.com/hoseinnp), not to the original project.
+> **Plexo Personal** is a personal fork of [Plexo](https://github.com/anmolkapil/plexo) by Anmol Kapil, used under the [MIT License](LICENSE). It adds batch downloads, batch folders, automatic retry, checksums, a stop timer, up to 10 downloads at once, and a Slow drive switch. Get it from [this fork's releases](https://github.com/hoseinnp/plexo/releases). Please report problems with this fork to [hoseinnp](https://github.com/hoseinnp), not to the original project.
 
 <p align="center">
   <a href="https://getplexo.app">Download</a> ·
@@ -69,8 +69,12 @@ https://github.com/user-attachments/assets/e57728f4-fb63-441f-839c-174eef954b17
 - Pause and resume supported downloads across restarts
 - Automatically reconnect downloads after sleep
 - Replace expired links without losing progress
-- Queue downloads and configure concurrent downloads
+- Queue downloads and run 1 to 10 at once
 - Pause, resume, retry or remove downloads in bulk
+- Retry a failed download every 10 seconds
+- Check a finished file's MD5, SHA-1 and SHA-256
+- Paste several links at once, or download a selection of links from a page
+- Pause everything after a time you pick
 
 ### Bandwidth controls
 
@@ -81,7 +85,7 @@ https://github.com/user-attachments/assets/e57728f4-fb63-441f-839c-174eef954b17
 
 ## Troubleshooting
 
-If your problem isn't covered here, [open an issue](https://github.com/anmolkapil/plexo/issues).
+If your problem isn't covered here, report it to [hoseinnp](https://github.com/hoseinnp), not to the original project.
 
 <details>
 <summary><strong>Windows says "Windows protected your PC"</strong></summary>
@@ -135,7 +139,9 @@ Pause the download, then resume it.
 <summary><strong>Downloads to a hard drive are slow</strong></summary>
 <br>
 
-Leave **Streams** on **Auto** in **New download**. Auto lowers the streams when the disk can't keep up; a fixed number doesn't.
+Leave **Streams** on **Auto** in **New download**, and leave **Slow drive** on in **Limits**. Auto then lowers the streams when the disk can't keep up; a fixed number doesn't.
+
+Turn **Slow drive** off if you would rather keep every connection. Each download then holds data in memory while the drive catches up, up to 256 MB across all downloads. That covers a short stall. A drive that stays slower than the network for a long time will still cap the speed.
 
 </details>
 
@@ -167,7 +173,7 @@ Each network needs its own internet connection to add bandwidth. Plexo combines 
 You need Node.js 22.13 or later and npm 9 or later.
 
 ```bash
-git clone https://github.com/anmolkapil/plexo.git
+git clone https://github.com/hoseinnp/plexo.git
 cd plexo
 npm ci
 npm run dev
@@ -187,9 +193,9 @@ Run platform packaging commands on the corresponding operating system. Local bui
 
 ## Contributing
 
-Start with [open issues](https://github.com/anmolkapil/plexo/issues), or contribute a reproducible bug report, a fix, network compatibility testing or documentation improvements.
+This is a personal fork. Report problems with it to [hoseinnp](https://github.com/hoseinnp). For the original project, see [Plexo](https://github.com/anmolkapil/plexo).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, required checks and pull request guidance. For a substantial feature, [open an issue](https://github.com/anmolkapil/plexo/issues/new) to discuss the approach before implementing it.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, required checks and pull request guidance.
 
 ## Acknowledgements
 

@@ -41,7 +41,13 @@ import { loadSettings } from '../settings'
 import { addToHistory, findInHistory, removeFromHistory } from './history'
 import { testKnobs } from '../testKnobs'
 import { activityChanged, downloadFinished } from '../whenDone'
-import { DownloadFile } from './downloadFile'
+import {
+  DownloadFile,
+  LARGE_WRITE_BUFFER_BYTES,
+  LARGE_WRITE_BUFFER_CAP_BYTES,
+  WRITE_BUFFER_BYTES,
+  WriteBufferBudget
+} from './downloadFile'
 import { compareSamples, HttpTransfer, pickedStreams, splittable } from './httpTransfer'
 import { normalizeEtag } from './fileVersion'
 import { ensureDirectory, pathExists, reserveDestinationPath } from './paths'
@@ -375,6 +381,8 @@ export class DownloadManager {
   private downloadsAtOnce = DOWNLOADS_AT_ONCE.default
   /** Whether Auto cuts streams while the disk can't keep up (AppSettings.matchDriveSpeed). */
   private matchDriveSpeed = true
+  /** Write buffers held while Slow drive is off (see WriteBufferBudget). */
+  private readonly writeBuffers = new WriteBufferBudget(LARGE_WRITE_BUFFER_CAP_BYTES)
   /** Speed and data limits, for every download together. */
   readonly limits = new Limits(() => this.limitsChanged())
 
@@ -388,6 +396,17 @@ export class DownloadManager {
         await this.configureSettings(await loadSettings())
       }
     )
+  }
+
+  /** Bytes a new writer may hold. Slow drive on: the small buffer Auto watches. Off: as much of
+   * a whole block as the shared cap still has, and never less than the small buffer. */
+  private takeWriteBuffer(): number {
+    if (this.matchDriveSpeed) return WRITE_BUFFER_BYTES
+    return this.writeBuffers.reserve(LARGE_WRITE_BUFFER_BYTES, WRITE_BUFFER_BYTES)
+  }
+
+  private returnWriteBuffer(bytes: number): void {
+    this.writeBuffers.release(bytes)
   }
 
   /** Takes up what the user set: how many run at once, and the limits. One running past a
@@ -581,6 +600,8 @@ export class DownloadManager {
       limits: this.limits,
       downloadsOn: (networkId) => this.httpDownloadsOn(networkId),
       matchesDriveSpeed: () => this.matchDriveSpeed,
+      takeWriteBuffer: () => this.takeWriteBuffer(),
+      returnWriteBuffer: (bytes) => this.returnWriteBuffer(bytes),
       reconcile: () => this.reconcile(runtime),
       failDownload: (message, discard) => this.failDownload(runtime, message, discard),
       failNetwork: (network, message) => this.failNetwork(runtime, network, message),
@@ -614,6 +635,8 @@ export class DownloadManager {
       limits: this.limits,
       downloadsOn: (networkId) => this.httpDownloadsOn(networkId),
       matchesDriveSpeed: () => this.matchDriveSpeed,
+      takeWriteBuffer: () => this.takeWriteBuffer(),
+      returnWriteBuffer: (bytes) => this.returnWriteBuffer(bytes),
       reconcile: () => this.reconcile(runtime),
       failDownload: (message, discard) => this.failDownload(runtime, message, discard),
       failNetwork: (network, message) => this.failNetwork(runtime, network, message),
